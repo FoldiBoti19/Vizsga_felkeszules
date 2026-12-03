@@ -20,58 +20,58 @@ const pool = mysql.createPool({
 // 3. feladat: Osszes bolygo lekerdezese
 app.get('/bolygok', async (req, res) => {
   try {
-    const [rows] = await pool.query('SELECT * FROM bolygok ORDER BY bolygo_id ASC');
+    const [rows] = await pool.query('SELECT * FROM bolygok');
     res.status(200).json(rows);
   } catch (err) {
-    res.status(500).json({ error: 'Adatbazis hiba tortent.' });
+    res.status(500).json({ error: 'Adatbázis hiba történt.' });
   }
 });
 
-app.get('/api/bolygok', async (req, res) => {
-  try {
-    const [rows] = await pool.query('SELECT * FROM bolygok ORDER BY bolygo_id ASC');
-    res.status(200).json(rows);
-  } catch (err) {
-    res.status(500).json({ error: 'Adatbazis hiba tortent.' });
-  }
-});
-
+// 4. feladat: Bolygo torlese id alapjan
 app.delete('/torles/:id', async (req, res) => {
-    try {
-      const [result] = await pool.query('DELETE FROM bolygok WHERE bolygo_id = ?', [req.params.id]);
-  
-      if (result.affectedRows === 0) {
-        return res.status(404).json({ message: 'Nincs ilyen bolygó az adatbázisban.' });
-      }
-  
-      res.status(200).json({ message: 'Sikeres törlés!' });
-    } catch (err) {
-      res.status(500).json({ error: 'Adatbázis hiba történt.' });
+  try {
+    const [result] = await pool.query('DELETE FROM bolygok WHERE bolygo_id = ?', [req.params.id]);
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'Nincs ilyen bolygó az adatbázisban.' });
     }
-  });
 
+    res.status(200).json({ message: 'Sikeres törlés!' });
+  } catch (err) {
+    res.status(500).json({ error: 'Adatbázis hiba történt.' });
+  }
+});
 
-  // 6. feladat: Uj bolygo felvetele
+// 6. feladat: Uj bolygo felvetele
 app.post('/ujbolygo', async (req, res) => {
-    const { neve, tipus_id, tomeg, egyenlitori_sugar, holdak_szama, nap_tavolsag, fold_tavolsag, leiras } = req.body;
-  
-    if (!neve) {
-      return res.status(400).json({ error: 'A név megadása kötelező' });
-    }
-  
-    try {
-      const [result] = await pool.query(
-        'INSERT INTO bolygok (neve, tipus_id, tomeg, egyenlitori_sugar, holdak_szama, nap_tavolsag, fold_tavolsag, leiras) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        [neve, tipus_id, tomeg, egyenlitori_sugar, holdak_szama, nap_tavolsag, fold_tavolsag, leiras]
-      );
-  
-      res.status(201).json({ message: 'Sikeres beszúrás!', bolygo_id: result.insertId });
-    } catch (err) {
-      res.status(500).json({ error: 'Adatbázis hiba történt.' });
-    }
-  });
+  const { neve, tipus_id, tomeg, egyenlitori_sugar, holdak_szama, nap_tavolsag, fold_tavolsag, leiras } = req.body;
 
+  if (!neve) {
+    return res.status(400).json({ error: 'A név megadása kötelező' });
+  }
   
+  try {
+    const [result] = await pool.query(
+      'INSERT INTO bolygok (neve, tipus_id, tomeg, egyenlitori_sugar, holdak_szama, nap_tavolsag, fold_tavolsag, leiras) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [neve, tipus_id, tomeg, egyenlitori_sugar, holdak_szama, nap_tavolsag, fold_tavolsag, leiras]
+    );
+
+    res.status(201).json({ message: 'Sikeres beszúrás!', bolygo_id: result.insertId });
+  } catch (err) {
+    res.status(500).json({ error: 'Adatbázis hiba történt.' });
+  }
+});
+
+// 8. feladat: Bolygo tipusok lekerdezese és hiák kiírása
+app.get('/tipusok', async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT * FROM bolygo_tipusok');
+    res.status(200).json(rows);
+  } catch (err) {
+    res.status(500).json({ error: 'Adatbázis hiba történt.' });
+  }
+});
+
 app.listen(PORT, () => {
-    console.log(`Szerver fut: http://localhost:${PORT}`);
-  });
+  console.log(`Szerver fut: http://localhost:${PORT}`);
+});
