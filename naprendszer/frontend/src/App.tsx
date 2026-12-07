@@ -1,122 +1,87 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import { Navbar, type OldalNev } from './components/Navbar';
+import './style.css';
 
-function App() {
-  const [count, setCount] = useState(0)
+export function App() {
+  // Ez tárolja, éppen melyik nézet látszik a képernyőn
+  const [aktivOldal, setAktivOldal] = useState<OldalNev>('index');
+
+  const valtOldalra = (celOldal: OldalNev, url: string) => {
+    window.history.pushState({}, '', url);
+    setAktivOldal(celOldal);
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div lang="hu">
+      <div className="container-fluid">
+        {/* 1. Közös navigációs sáv minden nézet tetején */}
+        <Navbar aktivOldal={aktivOldal} onValtas={valtOldalra} />
 
-      <div className="ticks"></div>
+        {/* 2. Kezdőoldal (már működik a nézetváltás) */}
+        {aktivOldal === 'index' && (
+          <div className="start w-100">
+            <h1 className="text-left pt-2 pt-lg-5">A naprendszer bolygói</h1>
+            <div className="row">
+              <div className="col-12 col-sm-6 text-center">
+                <a
+                  className="btn btn-secondary"
+                  href="/bolygotorles"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    valtOldalra('bolygotorles', '/bolygotorles');
+                  }}
+                >
+                  Égitestek törlése
+                </a>
+              </div>
+              <div className="col-12 col-sm-6 text-center">
+                <a
+                  className="btn btn-secondary"
+                  href="/hozzaadas"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    valtOldalra('hozzaadas', '/hozzaadas');
+                  }}
+                >
+                  Új bolygó rögzítése
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {/* 3. Bolygók listája - MÉG FÉLKÉSZ (ide jön majd a BolygokKomponens + backend adatok) */}
+        {aktivOldal === 'bolygok' && (
+          <section className="py-3">
+            <h2 className="mb-4 text-center">Égitestek listája</h2>
+            <p className="text-center">
+              Munka folyamatban: ide jönnek majd az adatbázisból érkező bolygókártyák.
+            </p>
+          </section>
+        )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        {/* 4. Új égitest felvétele - MÉG FÉLKÉSZ (ide jön az űrlap és a POST kérés) */}
+        {aktivOldal === 'hozzaadas' && (
+          <section className="py-3">
+            <h2 className="mb-4 text-center">Új égitest rögzítése</h2>
+            <p className="text-center">
+              Munka folyamatban: ide építjük fel az új égitest űrlapját.
+            </p>
+          </section>
+        )}
+
+        {/* 5. Égitest törlése - MÉG FÉLKÉSZ (ide jön a törlő űrlap és a DELETE kérés) */}
+        {aktivOldal === 'bolygotorles' && (
+          <section className="py-3">
+            <h2 className="mb-4 text-center">Égitest törlése</h2>
+            <p className="text-center">
+              Munka folyamatban: ide építjük fel a törlő űrlapot.
+            </p>
+          </section>
+        )}
+      </div>
+    </div>
+  );
 }
 
-export default App
+export default App;
