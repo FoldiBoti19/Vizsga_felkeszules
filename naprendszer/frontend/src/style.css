@@ -70,6 +70,7 @@
     margin: 0 auto;
   }
   
+  /* --- Feladatsor szerinti uj szelektorok a vegén --- */
   .start {
     background-image: url('/img/solar-system.jpg');
     background-repeat: no-repeat;

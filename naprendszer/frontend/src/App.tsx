@@ -1,10 +1,42 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useBolygoController } from './controllers/useBolygoController';
 import { Navbar, type OldalNev } from './components/Navbar';
+import { IndexKomponens } from './components/IndexKomponens';
+import { BolygokKomponens } from './components/BolygokKomponens';
+import { HozzaadasKomponens } from './components/HozzaadasKomponens';
+import { BolygotorlesKomponens } from './components/BolygotorlesKomponens';
 import './style.css';
 
+function oldaltKeresUrlAlapjan(pathname: string): OldalNev {
+  if (pathname.startsWith('/bolygok')) return 'bolygok';
+  if (pathname.startsWith('/hozzaadas')) return 'hozzaadas';
+  if (pathname.startsWith('/bolygotorles')) return 'bolygotorles';
+  return 'index';
+}
+
 export function App() {
-  // Ez tárolja, éppen melyik nézet látszik a képernyőn
-  const [aktivOldal, setAktivOldal] = useState<OldalNev>('index');
+  const [aktivOldal, setAktivOldal] = useState<OldalNev>(() =>
+    oldaltKeresUrlAlapjan(window.location.pathname)
+  );
+
+  const {
+    bolygok,
+    tipusok,
+    toltes,
+    hibaUzenet,
+    sikerUzenet,
+    rogzitBolygo,
+    torolBolygoNevVagyIdAlapjan,
+    szamolOdautazas,
+  } = useBolygoController();
+
+  useEffect(() => {
+    const onPopState = () => {
+      setAktivOldal(oldaltKeresUrlAlapjan(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const valtOldalra = (celOldal: OldalNev, url: string) => {
     window.history.pushState({}, '', url);
@@ -13,71 +45,40 @@ export function App() {
 
   return (
     <div lang="hu">
-      <div className="container-fluid">
-        {/* 1. Közös navigációs sáv minden nézet tetején */}
+      <div className="container">
         <Navbar aktivOldal={aktivOldal} onValtas={valtOldalra} />
 
-        {/* 2. Kezdőoldal (már működik a nézetváltás) */}
-        {aktivOldal === 'index' && (
-          <div className="start w-100">
-            <h1 className="text-left pt-2 pt-lg-5">A naprendszer bolygói</h1>
-            <div className="row">
-              <div className="col-12 col-sm-6 text-center">
-                <a
-                  className="btn btn-secondary"
-                  href="/bolygotorles"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    valtOldalra('bolygotorles', '/bolygotorles');
-                  }}
-                >
-                  Égitestek törlése
-                </a>
-              </div>
-              <div className="col-12 col-sm-6 text-center">
-                <a
-                  className="btn btn-secondary"
-                  href="/hozzaadas"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    valtOldalra('hozzaadas', '/hozzaadas');
-                  }}
-                >
-                  Új bolygó rögzítése
-                </a>
-              </div>
-            </div>
+        {hibaUzenet && (
+          <div className="alert alert-danger mt-2" role="alert">
+            {hibaUzenet}
+          </div>
+        )}
+        {sikerUzenet && (
+          <div className="alert alert-success mt-2" role="alert">
+            {sikerUzenet}
           </div>
         )}
 
-        {/* 3. Bolygók listája - MÉG FÉLKÉSZ (ide jön majd a BolygokKomponens + backend adatok) */}
+        {aktivOldal === 'index' && <IndexKomponens onValtas={valtOldalra} />}
+
         {aktivOldal === 'bolygok' && (
-          <section className="py-3">
-            <h2 className="mb-4 text-center">Égitestek listája</h2>
-            <p className="text-center">
-              Munka folyamatban: ide jönnek majd az adatbázisból érkező bolygókártyák.
-            </p>
-          </section>
+          <BolygokKomponens
+            bolygok={bolygok}
+            toltes={toltes}
+            szamolOdautazas={szamolOdautazas}
+          />
         )}
 
-        {/* 4. Új égitest felvétele - MÉG FÉLKÉSZ (ide jön az űrlap és a POST kérés) */}
         {aktivOldal === 'hozzaadas' && (
-          <section className="py-3">
-            <h2 className="mb-4 text-center">Új égitest rögzítése</h2>
-            <p className="text-center">
-              Munka folyamatban: ide építjük fel az új égitest űrlapját.
-            </p>
-          </section>
+          <HozzaadasKomponens
+            tipusok={tipusok}
+            onRogzit={rogzitBolygo}
+            onSikerUtan={() => valtOldalra('bolygok', '/bolygok')}
+          />
         )}
 
-        {/* 5. Égitest törlése - MÉG FÉLKÉSZ (ide jön a törlő űrlap és a DELETE kérés) */}
         {aktivOldal === 'bolygotorles' && (
-          <section className="py-3">
-            <h2 className="mb-4 text-center">Égitest törlése</h2>
-            <p className="text-center">
-              Munka folyamatban: ide építjük fel a törlő űrlapot.
-            </p>
-          </section>
+          <BolygotorlesKomponens onTorol={torolBolygoNevVagyIdAlapjan} />
         )}
       </div>
     </div>
