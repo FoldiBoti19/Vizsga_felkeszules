@@ -45,12 +45,12 @@ export function App() {
 
   return (
     <div lang="hu">
-      <div className="container">
+      <div className="container-fluid">
         <Navbar aktivOldal={aktivOldal} onValtas={valtOldalra} />
 
         {hibaUzenet && (
           <div className="alert alert-danger mt-2" role="alert">
-            {hibaUzenet}
+            {hibaUzenet} (Ha még nem indítottad el a backendet, ez normális.)
           </div>
         )}
         {sikerUzenet && (
@@ -77,7 +77,7 @@ export function App() {
           />
         )}
 
-        {aktivOldal === 'bolygotorles' && (
+{aktivOldal === 'bolygotorles' && (
           <BolygotorlesKomponens onTorol={torolBolygoNevVagyIdAlapjan} />
         )}
       </div>
