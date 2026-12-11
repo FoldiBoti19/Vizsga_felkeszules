@@ -18,35 +18,68 @@ const pool = mysql.createPool({
 });
 
 
-// 6.
+// 6. Összes zenekar lekérdezése
 app.get('/api/zenekar', async (req, res) => {
   try {
-    const [rows] = await pool.query('');
+    const [rows] = await pool.query(
+      'SELECT id, nev, stilus_id, orszag, varos, aktiv_evek, tagok, legsikeresebb_album, kep_url FROM zenekarok'
+    );
     res.status(200).json(rows);
   } catch (err) {
     res.status(500).json({ error: 'Adatbázis hiba történt.' });
   }
 });
 
-//7.
-app.get('/api/zenekar', async (req, res) => {
-    try {
-      const [rows] = await pool.query('');
-      res.status(200).json(rows);
-    } catch (err) {
-      res.status(500).json({ error: 'Adatbázis hiba történt.' });
+// 7. Új zenekar rögzítése
+app.post('/api/ujzenekar', async (req, res) => {
+  try {
+    const {
+      nev,
+      stilus_id,
+      orszag,
+      varos,
+      aktiv_evek,
+      tagok,
+      legsikeresebb_album,
+      kep_url
+    } = req.body;
+
+    if (
+      !nev ||
+      stilus_id === undefined ||
+      stilus_id === null ||
+      !orszag ||
+      !varos ||
+      !aktiv_evek ||
+      !tagok ||
+      !legsikeresebb_album ||
+      !kep_url
+    ) {
+      return res.status(400).json('Hiányos adatok.');
     }
-  });
-// 8.
-app.get('/api/zenekar', async (req, res) => {
-  try {
-    const [rows] = await pool.query('');
-    res.status(200).json(rows);
+
+    const [result] = await pool.query(
+      `INSERT INTO zenekarok 
+        (nev, stilus_id, orszag, varos, aktiv_evek, tagok, legsikeresebb_album, kep_url) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [nev, stilus_id, orszag, varos, aktiv_evek, tagok, legsikeresebb_album, kep_url]
+    );
+
+    res.status(201).json({ id: result.insertId });
   } catch (err) {
     res.status(500).json({ error: 'Adatbázis hiba történt.' });
   }
 });
 
+// 8. Zenei stílusok lekérdezése
+app.get('/api/stilus', async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT id, stilus_neve FROM stilusok');
+    res.status(200).json(rows);
+  } catch (err) {
+    res.status(500).json({ error: 'Adatbázis hiba történt.' });
+  }
+});
 
 app.listen(PORT, () => {
   console.log(`Szerver fut: http://localhost:${PORT}`);
